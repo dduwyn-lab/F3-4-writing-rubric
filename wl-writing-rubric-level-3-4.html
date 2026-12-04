@@ -155,6 +155,7 @@
 <div class="stickybar">
   <div class="inner">
     <div class="total">Total: <span id="total">0</span> / 35 &nbsp;(<span id="pct">0</span>%)</div>
+    <div class="total">S.1 Language mean: <span id="s1mean">–</span> / 7</div>
     <div class="bar-note" id="barNote">Select an appreciation for each of the 5 strands.</div>
     <div class="bar-btns">
       <button class="action btn-reset" id="resetBtn" type="button">Reset</button>
@@ -341,6 +342,15 @@ function updateTotal() {
   });
   document.getElementById("total").textContent = total;
   document.getElementById("pct").textContent = Math.round((total / 35) * 100);
+  let s1sum = 0, s1count = 0;
+  CRITERIA.forEach(c => {
+    if (c.section.indexOf("S.1") !== 0) return;
+    const sel = document.querySelector("#scores-" + c.id + " .score-btn.selected");
+    if (sel) { s1sum += parseInt(sel.dataset.score, 10); s1count++; }
+  });
+  document.getElementById("s1mean").textContent = s1count > 0
+    ? (s1sum / s1count).toFixed(1) + " (" + s1count + "/3)"
+    : "–";
   document.getElementById("barNote").textContent = answered === 5
     ? "All strands scored."
     : "Select an appreciation for each of the 5 strands (" + answered + "/5 done).";
