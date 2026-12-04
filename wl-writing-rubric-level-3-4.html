@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WL Writing Rubric Level 3–4 — Interactive Scoring</title>
+<style>
+  :root {
+    --ink: #1f2933;
+    --muted: #52606d;
+    --line: #d9e2ec;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --accent: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 120px; }
+  header.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  .subtitle { color: var(--muted); margin: 0 0 16px; font-size: 0.95rem; }
+  .meta { display: flex; flex-wrap: wrap; gap: 16px; }
+  .meta label { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .meta input {
+    margin-top: 6px;
+    padding: 10px 12px;
+    font-size: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    min-width: 220px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .criterion {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .criterion h2 { font-size: 1.05rem; margin: 0 0 2px; }
+  .criterion .hint { color: var(--muted); font-size: 0.9rem; margin: 0 0 14px; }
+  .scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+  .score-btn {
+    cursor: pointer;
+    border: 2px solid var(--line);
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+    transition: border-color 0.12s, background 0.12s, transform 0.05s;
+    user-select: none;
+  }
+  .score-btn:hover { border-color: var(--accent); }
+  .score-btn:active { transform: scale(0.97); }
+  .score-btn .num { font-size: 1.3rem; font-weight: 700; display: block; }
+  .score-btn .lbl { font-size: 0.72rem; color: var(--muted); display: block; margin-top: 2px; line-height: 1.2; }
+  .score-btn.selected { border-color: var(--accent); background: #eff6ff; }
+  .score-btn.selected .num, .score-btn.selected .lbl { color: var(--accent); }
+  .descriptor {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: #f0f7ff;
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    font-size: 0.92rem;
+    display: none;
+  }
+  .descriptor.show { display: block; }
+  .section-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 24px 0 10px;
+  }
+  .comments textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 12px 14px;
+    font-size: 1rem;
+    font-family: inherit;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    resize: vertical;
+  }
+  .stickybar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: var(--ink);
+    color: #fff;
+    padding: 12px 16px;
+  }
+  .stickybar .inner { max-width: 980px; margin: 0 auto; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .total { font-size: 1.1rem; font-weight: 700; }
+  .total span { font-size: 1.5rem; }
+  .bar-note { font-size: 0.85rem; color: #cbd5e1; flex: 1; }
+  .bar-btns { display: flex; gap: 8px; }
+  button.action {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .btn-print { background: #fff; color: var(--ink); }
+  .btn-reset { background: transparent; color: #fff; border: 1px solid #64748b; }
+  @media print {
+    .stickybar { display: none; }
+    body { background: #fff; }
+    .wrap { padding-bottom: 24px; }
+    .criterion { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card">
+    <h1>World Languages Interpersonal / Presentational Writing Rubric — Level 3–4</h1>
+    <p class="subtitle">Click one score (7–1) for each criterion. The total updates automatically.</p>
+    <div class="meta">
+      <label>Student name<input id="studentName" type="text" placeholder="e.g., Alex Rivera"></label>
+      <label>Date<input id="date" type="date"></label>
+      <label>Assignment / Task<input id="task" type="text" placeholder="e.g., Email to a pen pal"></label>
+    </div>
+  </header>
+
+  <div id="criteria"></div>
+
+  <div class="section-label">Comments</div>
+  <div class="criterion comments">
+    <textarea id="comments" placeholder="Strengths, goals, and next steps for this student..."></textarea>
+  </div>
+</div>
+
+<div class="stickybar">
+  <div class="inner">
+    <div class="total">Total: <span id="total">0</span> / 35 &nbsp;(<span id="pct">0</span>%)</div>
+    <div class="bar-note" id="barNote">Select a score for each of the 5 criteria.</div>
+    <div class="bar-btns">
+      <button class="action btn-reset" id="resetBtn" type="button">Reset</button>
+      <button class="action btn-print" id="printBtn" type="button">Print / Save PDF</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SCORES = [
+  { n: 7, label: "Excellent" },
+  { n: 6, label: "Very Good" },
+  { n: 5, label: "Good" },
+  { n: 4, label: "Satisfactory" },
+  { n: 3, label: "Limited" },
+  { n: 2, label: "Very Limited" },
+  { n: 1, label: "Not Meeting" }
+];
+
+const CRITERIA = [
+  {
+    id: "vocabulary",
+    section: "S.1 — Language",
+    title: "Vocabulary",
+    hint: "How is the vocabulary related to the topic, varied, and appropriate?",
+    descriptors: {
+      7: "Wide range of vocabulary; appropriate, accurate, and includes idiomatic expressions.",
+      6: "Very good range of vocabulary; mostly appropriate and accurate.",
+      5: "Good range of vocabulary; generally appropriate and accurate.",
+      4: "Satisfactory range of vocabulary; sometimes appropriate and accurate.",
+      3: "Basic range of vocabulary; occasionally appropriate and accurate.",
+      2: "Very limited range of vocabulary related to the topic; rarely appropriate and accurate.",
+      1: "Hardly ever uses vocabulary related to the topic; hardly ever appropriate and accurate."
+    }
+  },
+  {
+    id: "grammar",
+    section: "S.1 — Language",
+    title: "Grammar",
+    hint: "How accurate and varied are the grammatical structures? How often are connectors used?",
+    descriptors: {
+      7: "Wide range of tenses used accurately; varied, complex sentences including advanced connectors.",
+      6: "Very good range of tenses, mostly accurate; simple and some complex sentences, multiple connectors.",
+      5: "Good range of tenses, generally accurate; simple sentences, attempts some complex sentences, some connectors.",
+      4: "Satisfactory range of tenses with some accuracy; simple sentences with a few connectors.",
+      3: "Limited range of tenses with little accuracy; repetitive simple sentences.",
+      2: "Very limited range of tenses used inaccurately; very repetitive simple sentences.",
+      1: "Barely uses correct tenses; sentences are unstructured or incomplete."
+    }
+  },
+  {
+    id: "spelling",
+    section: "S.1 — Language",
+    title: "Spelling, Accents & Punctuation",
+    hint: "How accurately are they applied to enhance communication?",
+    descriptors: {
+      7: "Spelling, accents, and punctuation enhance communication.",
+      6: "Accurate; minor errors don't interfere with communication.",
+      5: "Generally accurate; occasional errors seldom interfere with communication.",
+      4: "Satisfactory; errors sometimes interfere with communication.",
+      3: "Generally unclear; errors often interfere with communication.",
+      2: "Rarely correct; errors make the writing difficult to understand.",
+      1: "Not correct; errors constantly interfere with communication."
+    }
+  },
+  {
+    id: "message",
+    section: "S.2 — Message",
+    title: "Message",
+    hint: "How developed and detailed is the message?",
+    descriptors: {
+      7: "Responds fully to the task; well-organized and supported with in-depth details.",
+      6: "Responds to the task appropriately; organized with several supportive details.",
+      5: "Responds adequately to most parts of the task; generally organized with supportive details.",
+      4: "Responds adequately to a few parts of the task; partially organized with some supportive details.",
+      3: "Responds inadequately to most parts of the task; not well organized, few supportive details.",
+      2: "Responds inadequately to the task; barely organized, very few supportive details.",
+      1: "Barely responds to the task; barely organized, very limited supportive details."
+    }
+  },
+  {
+    id: "conceptual",
+    section: "S.3 — Conceptual Understanding",
+    title: "Text Type, Register & Presentation",
+    hint: "Appropriateness of text type, conventions, register, and neatness of presentation.",
+    descriptors: {
+      7: "Appropriate text type; consistently uses all conventions and register; presentation consistently neat and supports the flow of ideas.",
+      6: "Appropriate text type; mostly correct conventions and register; presentation neat.",
+      5: "Recognizable, potentially appropriate text type; often correct conventions and register; usually neat.",
+      4: "Text type not appropriate but somewhat recognizable; sometimes correct conventions and register; somewhat neat.",
+      3: "Text type not appropriate and not clearly recognizable; rarely correct conventions; rarely neat.",
+      2: "Text type only minimally recognizable; barely correct conventions; untidy.",
+      1: "Text type not appropriate and not recognizable; no appropriate conventions or register; not neat."
+    }
+  }
+];
+
+const container = document.getElementById("criteria");
+let lastSection = null;
+
+CRITERIA.forEach(c => {
+  if (c.section !== lastSection) {
+    const lbl = document.createElement("div");
+    lbl.className = "section-label";
+    lbl.textContent = c.section;
+    container.appendChild(lbl);
+    lastSection = c.section;
+  }
+
+  const card = document.createElement("div");
+  card.className = "criterion";
+  card.innerHTML =
+    '<h2>' + c.title + '</h2>' +
+    '<p class="hint">' + c.hint + '</p>' +
+    '<div class="scores" id="scores-' + c.id + '"></div>' +
+    '<div class="descriptor" id="desc-' + c.id + '"></div>';
+  container.appendChild(card);
+
+  const scoresDiv = card.querySelector("#scores-" + c.id);
+  SCORES.forEach(s => {
+    const btn = document.createElement("div");
+    btn.className = "score-btn";
+    btn.dataset.score = s.n;
+    btn.innerHTML = '<span class="num">' + s.n + '</span><span class="lbl">' + s.label + '</span>';
+    btn.addEventListener("click", () => selectScore(c.id, s.n));
+    scoresDiv.appendChild(btn);
+  });
+});
+
+function selectScore(id, n) {
+  const card = document.getElementById("scores-" + id);
+  card.querySelectorAll(".score-btn").forEach(b => {
+    b.classList.toggle("selected", parseInt(b.dataset.score, 10) === n);
+  });
+  const desc = document.getElementById("desc-" + id);
+  const c = CRITERIA.find(x => x.id === id);
+  desc.textContent = n + " — " + (SCORES.find(s => s.n === n).label) + ": " + c.descriptors[n];
+  desc.classList.add("show");
+  updateTotal();
+  saveState();
+}
+
+function updateTotal() {
+  let total = 0, answered = 0;
+  CRITERIA.forEach(c => {
+    const sel = document.querySelector("#scores-" + c.id + " .score-btn.selected");
+    if (sel) { total += parseInt(sel.dataset.score, 10); answered++; }
+  });
+  document.getElementById("total").textContent = total;
+  document.getElementById("pct").textContent = Math.round((total / 35) * 100);
+  document.getElementById("barNote").textContent = answered === 5
+    ? "All criteria scored."
+    : "Select a score for each of the 5 criteria (" + answered + "/5 done).";
+}
+
+function saveState() {
+  const state = {
+    studentName: document.getElementById("studentName").value,
+    date: document.getElementById("date").value,
+    task: document.getElementById("task").value,
+    comments: document.getElementById("comments").value,
+    scores: {}
+  };
+  CRITERIA.forEach(c => {
+    const sel = document.querySelector("#scores-" + c.id + " .score-btn.selected");
+    if (sel) state.scores[c.id] = parseInt(sel.dataset.score, 10);
+  });
+  try { localStorage.setItem("wlRubricState", JSON.stringify(state)); } catch (e) {}
+}
+
+function loadState() {
+  let state = null;
+  try { state = JSON.parse(localStorage.getItem("wlRubricState")); } catch (e) {}
+  if (!state) return;
+  document.getElementById("studentName").value = state.studentName || "";
+  document.getElementById("date").value = state.date || "";
+  document.getElementById("task").value = state.task || "";
+  document.getElementById("comments").value = state.comments || "";
+  Object.keys(state.scores || {}).forEach(id => selectScore(id, state.scores[id]));
+  updateTotal();
+}
+
+["studentName", "date", "task", "comments"].forEach(id => {
+  document.getElementById(id).addEventListener("input", saveState);
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (!confirm("Clear all scores and fields?")) return;
+  try { localStorage.removeItem("wlRubricState"); } catch (e) {}
+  location.reload();
+});
+
+document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+loadState();
+</script>
+</body>
+</html>
