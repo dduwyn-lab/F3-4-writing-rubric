@@ -69,17 +69,16 @@
   .score-btn .lbl { font-size: 0.72rem; color: var(--muted); display: block; margin-top: 2px; line-height: 1.2; }
   .score-btn.selected { border-color: var(--accent); background: #eff6ff; }
   .score-btn.selected .num, .score-btn.selected .lbl { color: var(--accent); }
-  .descriptor {
-    margin-top: 12px;
-    padding: 12px 14px;
-    background: #f0f7ff;
-    border-left: 4px solid var(--accent);
-    border-radius: 6px;
-    font-size: 0.92rem;
-    display: none;
+  .ticks-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 16px 0 6px; }
+  .tick-group {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-top: 8px;
   }
-  .descriptor.show { display: block; }
-  .descriptor .desc-head { font-weight: 700; margin-bottom: 6px; }
+  .tick-group.active { border-color: var(--accent); background: #f0f7ff; }
+  .tick-group .tg-head { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+  .tick-group.active .tg-head { color: var(--accent); }
   .tick-list { list-style: none; margin: 0; padding: 0; }
   .tick-item { display: flex; gap: 10px; align-items: flex-start; padding: 5px 2px; cursor: pointer; border-radius: 6px; }
   .tick-item:hover { background: #e2efff; }
@@ -137,7 +136,7 @@
 <div class="wrap">
   <header class="card">
     <h1>World Languages Interpersonal / Presentational Writing Rubric — Level 3–4</h1>
-    <p class="subtitle">Click one score (7–1) for each criterion, then tick the descriptors that apply. The total updates automatically.</p>
+    <p class="subtitle">First tick the descriptors that apply (☐ → ☑), then click your overall appreciation (7–1) for each strand. The total updates automatically.</p>
     <div class="meta">
       <label>Student name<input id="studentName" type="text" placeholder="e.g., Alex Rivera"></label>
       <label>Date<input id="date" type="date"></label>
@@ -156,7 +155,7 @@
 <div class="stickybar">
   <div class="inner">
     <div class="total">Total: <span id="total">0</span> / 35 &nbsp;(<span id="pct">0</span>%)</div>
-    <div class="bar-note" id="barNote">Select a score for each of the 5 criteria.</div>
+    <div class="bar-note" id="barNote">Select an appreciation for each of the 5 strands.</div>
     <div class="bar-btns">
       <button class="action btn-reset" id="resetBtn" type="button">Reset</button>
       <button class="action btn-print" id="printBtn" type="button">Print / Save PDF</button>
@@ -270,9 +269,30 @@ CRITERIA.forEach(c => {
   card.innerHTML =
     '<h2>' + c.title + '</h2>' +
     '<p class="hint">' + c.hint + '</p>' +
-    '<div class="scores" id="scores-' + c.id + '"></div>' +
-    '<div class="descriptor" id="desc-' + c.id + '"></div>';
+    '<div class="ticks-label">Tick the descriptors that apply</div>' +
+    '<div id="ticks-' + c.id + '"></div>' +
+    '<div class="ticks-label">Overall appreciation (1–7)</div>' +
+    '<div class="scores" id="scores-' + c.id + '"></div>';
   container.appendChild(card);
+
+  const ticksDiv = card.querySelector("#ticks-" + c.id);
+  SCORES.forEach(s => {
+    const group = document.createElement("div");
+    group.className = "tick-group";
+    group.id = "group-" + c.id + "-" + s.n;
+    const items = c.descriptors[s.n].map((text, i) => {
+      const ticked = isTicked(c.id, s.n, i);
+      return '<li class="tick-item' + (ticked ? " ticked" : "") + '" data-n="' + s.n + '" data-idx="' + i + '">' +
+             '<span class="box">' + (ticked ? "☑" : "☐") + '</span>' +
+             '<span class="txt">' + text + '</span></li>';
+    }).join("");
+    group.innerHTML = '<div class="tg-head">' + s.n + ' — ' + s.label + '</div>' +
+                      '<ul class="tick-list">' + items + '</ul>';
+    ticksDiv.appendChild(group);
+  });
+  ticksDiv.querySelectorAll(".tick-item").forEach(li => {
+    li.addEventListener("click", () => toggleTick(c.id, parseInt(li.dataset.n, 10), parseInt(li.dataset.idx, 10), li));
+  });
 
   const scoresDiv = card.querySelector("#scores-" + c.id);
   SCORES.forEach(s => {
@@ -285,43 +305,30 @@ CRITERIA.forEach(c => {
   });
 });
 
-function renderTicks(id, n) {
-  const c = CRITERIA.find(x => x.id === id);
-  const desc = document.getElementById("desc-" + id);
-  const head = '<div class="desc-head">' + n + ' — ' + SCORES.find(s => s.n === n).label + ':</div>';
-  const items = c.descriptors[n].map((text, i) => {
-    const ticked = isTicked(id, n, i);
-    return '<li class="tick-item' + (ticked ? " ticked" : "") + '" data-idx="' + i + '">' +
-           '<span class="box">' + (ticked ? "☑" : "☐") + '</span>' +
-           '<span class="txt">' + text + '</span></li>';
-  }).join("");
-  desc.innerHTML = head + '<ul class="tick-list">' + items + '</ul>';
-  desc.querySelectorAll(".tick-item").forEach(li => {
-    li.addEventListener("click", () => toggleTick(id, n, parseInt(li.dataset.idx, 10)));
-  });
-}
-
 function isTicked(id, n, i) {
   const st = getState();
-  return !!(st.ticks[id] && st.ticks[id][n] && st.ticks[id][n][i]);
+  return !!(st.ticks && st.ticks[id] && st.ticks[id][n] && st.ticks[id][n][i]);
 }
 
-function toggleTick(id, n, i) {
+function toggleTick(id, n, i, el) {
   const st = getState();
+  if (!st.ticks) st.ticks = {};
   if (!st.ticks[id]) st.ticks[id] = {};
   if (!st.ticks[id][n]) st.ticks[id][n] = [];
   st.ticks[id][n][i] = !st.ticks[id][n][i];
+  el.classList.toggle("ticked", st.ticks[id][n][i]);
+  el.querySelector(".box").textContent = st.ticks[id][n][i] ? "☑" : "☐";
   saveState();
-  renderTicks(id, n);
 }
 
 function selectScore(id, n) {
   document.querySelectorAll("#scores-" + id + " .score-btn").forEach(b => {
     b.classList.toggle("selected", parseInt(b.dataset.score, 10) === n);
   });
-  const desc = document.getElementById("desc-" + id);
-  renderTicks(id, n);
-  desc.classList.add("show");
+  SCORES.forEach(s => {
+    const g = document.getElementById("group-" + id + "-" + s.n);
+    if (g) g.classList.toggle("active", s.n === n);
+  });
   updateTotal();
   saveState();
 }
@@ -335,8 +342,8 @@ function updateTotal() {
   document.getElementById("total").textContent = total;
   document.getElementById("pct").textContent = Math.round((total / 35) * 100);
   document.getElementById("barNote").textContent = answered === 5
-    ? "All criteria scored."
-    : "Select a score for each of the 5 criteria (" + answered + "/5 done).";
+    ? "All strands scored."
+    : "Select an appreciation for each of the 5 strands (" + answered + "/5 done).";
 }
 
 function getState() {
