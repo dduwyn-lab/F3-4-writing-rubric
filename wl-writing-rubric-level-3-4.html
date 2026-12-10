@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WL Writing Rubric Level 3–4 — Interactive Scoring</title>
+<style>
+  :root {
+    --ink: #1f2933;
+    --muted: #52606d;
+    --line: #d9e2ec;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --accent: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 120px; }
+  header.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  .subtitle { color: var(--muted); margin: 0 0 16px; font-size: 0.95rem; }
+  .meta { display: flex; flex-wrap: wrap; gap: 16px; }
+  .meta label { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .meta input {
+    margin-top: 6px;
+    padding: 10px 12px;
+    font-size: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    min-width: 220px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .criterion {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .criterion h2 { font-size: 1.05rem; margin: 0 0 2px; }
+  .criterion .hint { color: var(--muted); font-size: 0.9rem; margin: 0 0 14px; }
+  .scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+  .score-btn {
+    cursor: pointer;
+    border: 2px solid var(--line);
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+    transition: border-color 0.12s, background 0.12s, transform 0.05s;
+    user-select: none;
+  }
+  .score-btn:hover { border-color: var(--accent); }
+  .score-btn:active { transform: scale(0.97); }
+  .score-btn .num { font-size: 1.3rem; font-weight: 700; display: block; }
+  .score-btn .lbl { font-size: 0.72rem; color: var(--muted); display: block; margin-top: 2px; line-height: 1.2; }
+  .score-btn.selected { border-color: var(--accent); background: #eff6ff; }
+  .score-btn.selected .num, .score-btn.selected .lbl { color: var(--accent); }
+  .ticks-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 16px 0 6px; }
+  .tick-group {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-top: 8px;
+  }
+  .tick-group.active { border-color: var(--accent); background: #f0f7ff; }
+  .tick-group .tg-head { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+  .tick-group.active .tg-head { color: var(--accent); }
+  .tick-list { list-style: none; margin: 0; padding: 0; }
+  .tick-item { display: flex; gap: 10px; align-items: flex-start; padding: 5px 2px; cursor: pointer; border-radius: 6px; }
+  .tick-item:hover { background: #e2efff; }
+  .tick-item .box { font-size: 1.1rem; line-height: 1.35; flex-shrink: 0; }
+  .tick-item.ticked .txt { text-decoration: line-through; color: var(--muted); }
+  .section-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 24px 0 10px;
+  }
+  .comments textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 12px 14px;
+    font-size: 1rem;
+    font-family: inherit;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    resize: vertical;
+  }
+  .stickybar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: var(--ink);
+    color: #fff;
+    padding: 12px 16px;
+  }
+  .stickybar .inner { max-width: 980px; margin: 0 auto; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .total { font-size: 1.1rem; font-weight: 700; }
+  .total span { font-size: 1.5rem; }
+  .bar-note { font-size: 0.85rem; color: #cbd5e1; flex: 1; }
+  .bar-btns { display: flex; gap: 8px; }
+  button.action {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .btn-print { background: #fff; color: var(--ink); }
+  .btn-reset { background: transparent; color: #fff; border: 1px solid #64748b; }
+  @media print {
+    .stickybar { display: none; }
+    body { background: #fff; }
+    .wrap { padding-bottom: 24px; }
+    .criterion { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card">
+    <h1>World Languages Interpersonal / Presentational Writing Rubric — Level 3–4</h1>
+    <p class="subtitle">First tick the descriptors that apply (☐ → ☑), then click your overall appreciation (7–1) for each strand. The total updates automatically.</p>
+    <div class="meta">
+      <label>Student name<input id="studentName" type="text" placeholder="e.g., Alex Rivera"></label>
+      <label>Date<input id="date" type="date"></label>
+      <label>Assignment / Task<input id="task" type="text" placeholder="e.g., Email to a pen pal"></label>
+    </div>
+  </header>
+
+  <div id="criteria"></div>
+
+  <div class="section-label">Comments</div>
+  <div class="criterion comments">
+    <textarea id="comments" placeholder="Strengths, goals, and next steps for this student..."></textarea>
+  </div>
+</div>
+
+<div class="stickybar">
+  <div class="inner">
+    <div class="total">Total: <span id="total">0</span> / 35 &nbsp;(<span id="pct">0</span>%)</div>
+    <div class="total">S.1 Language mean: <span id="s1mean">–</span> / 7</div>
+    <div class="bar-note" id="barNote">Select an appreciation for each of the 5 strands.</div>
+    <div class="bar-btns">
+      <button class="action btn-reset" id="resetBtn" type="button">Reset</button>
+      <button class="action btn-print" id="printBtn" type="button">Print / Save PDF</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SCORES = [
+  { n: 7, label: "Excellent" },
+  { n: 6, label: "Very Good" },
+  { n: 5, label: "Good" },
+  { n: 4, label: "Satisfactory" },
+  { n: 3, label: "Limited" },
+  { n: 2, label: "Very Limited" },
+  { n: 1, label: "Not Meeting" }
+];
+
+const CRITERIA = [
+  {
+    id: "vocabulary",
+    section: "S.1 — Language",
+    title: "Vocabulary",
+    hint: "How is the vocabulary related to the topic, varied, and appropriate?",
+    descriptors: {
+      7: ["I use a wide range of vocabulary.", "My vocabulary is appropriate, accurate, and includes idiomatic expressions."],
+      6: ["I use a very good range of vocabulary.", "My vocabulary is mostly appropriate and accurate."],
+      5: ["I use a good range of vocabulary.", "My vocabulary is generally appropriate and accurate."],
+      4: ["I use a satisfactory range of vocabulary.", "My vocabulary is sometimes appropriate and accurate."],
+      3: ["I use a basic range of vocabulary.", "My vocabulary is occasionally appropriate and accurate."],
+      2: ["I use a very limited range of vocabulary related to the topic.", "My vocabulary is rarely appropriate and accurate."],
+      1: ["I hardly ever use vocabulary related to the topic.", "My vocabulary is hardly ever appropriate and accurate."]
+    }
+  },
+  {
+    id: "grammar",
+    section: "S.1 — Language",
+    title: "Grammar",
+    hint: "How accurate and varied are the grammatical structures? How often are connectors used?",
+    descriptors: {
+      7: ["I use a wide range of tenses accurately.", "I can form varied, complex sentences, including advanced connectors."],
+      6: ["I use a very good range of tenses mostly accurately.", "I can form simple and some complex sentences, including multiple connectors."],
+      5: ["I use a good range of tenses generally accurately.", "I can form simple sentences and attempt some complex sentences, using some connectors."],
+      4: ["I use a satisfactory range of tenses with some accuracy.", "I can form simple sentences with a few connectors."],
+      3: ["I use a limited range of tenses with little accuracy.", "I use repetitive simple sentences."],
+      2: ["I use a very limited range of tenses inaccurately.", "I use very repetitive simple sentences."],
+      1: ["I barely use correct tenses.", "My sentences are unstructured or incomplete."]
+    }
+  },
+  {
+    id: "spelling",
+    section: "S.1 — Language",
+    title: "Spelling, Accents & Punctuation",
+    hint: "How accurately are they applied to enhance communication?",
+    descriptors: {
+      7: ["My spelling, accents, and punctuation enhance communication."],
+      6: ["My spelling, accents, and punctuation are accurate.", "Minor errors don't interfere with communication."],
+      5: ["My spelling, accents, and punctuation are generally accurate.", "Occasional errors seldom interfere with communication."],
+      4: ["My spelling, accents, and punctuation are satisfactory.", "Errors sometimes interfere with communication."],
+      3: ["My spelling, accents, and punctuation are generally unclear.", "Errors often interfere with communication."],
+      2: ["My spelling, accents, and punctuation are rarely correct.", "Errors make my writing difficult to understand."],
+      1: ["My spelling, accents, and punctuation are not correct.", "Errors constantly interfere with communication."]
+    }
+  },
+  {
+    id: "message",
+    section: "S.2 — Message",
+    title: "Message",
+    hint: "How developed and detailed is the message?",
+    descriptors: {
+      7: ["I respond fully to the task.", "My writing is well-organized and supported with in-depth details."],
+      6: ["I respond to the task appropriately.", "My writing is organized with several supportive details."],
+      5: ["I respond adequately to most parts of the task.", "My writing is generally organized with supportive details."],
+      4: ["I respond adequately to a few parts of the task.", "My writing is partially organized with some supportive details."],
+      3: ["I respond inadequately to most parts of the task.", "My writing is not well organized with a few supportive details."],
+      2: ["I respond inadequately to the task.", "My writing is barely organized, with very few supportive details."],
+      1: ["I barely respond to the task.", "My writing is barely organized, with very limited supportive details."]
+    }
+  },
+  {
+    id: "conceptual",
+    section: "S.3 — Conceptual Understanding",
+    title: "Text Type, Register & Presentation",
+    hint: "Appropriateness of text type, conventions, register, and neatness of presentation.",
+    descriptors: {
+      7: ["I choose the appropriate text type.", "I consistently use all the conventions and register for the required text type.", "My presentation and handwriting are consistently neat and support the flow of my ideas."],
+      6: ["I choose the appropriate text type.", "I mostly use the correct conventions and register for the required text type.", "My presentation and handwriting are neat."],
+      5: ["I choose a text type that can be appropriate and is recognizable.", "I often use the correct conventions and register for the required text type.", "My presentation and handwriting are usually neat."],
+      4: ["I choose a text type that is not appropriate but somewhat recognizable.", "I sometimes use the correct conventions and register for the required text type.", "My presentation and handwriting are somewhat neat."],
+      3: ["I choose a text type that is not appropriate and is not clearly recognizable.", "I rarely use the correct conventions and register for the chosen text type.", "My presentation and handwriting are rarely neat."],
+      2: ["My text type is not appropriate and only minimally recognizable.", "I barely use the correct conventions and register for the required text type.", "My presentation and handwriting are untidy."],
+      1: ["My text type is not appropriate and not recognizable.", "I don't use any appropriate conventions nor register for the required text type.", "My presentation and my handwriting are not neat."]
+    }
+  }
+];
+
+const container = document.getElementById("criteria");
+let lastSection = null;
+
+CRITERIA.forEach(c => {
+  if (c.section !== lastSection) {
+    const lbl = document.createElement("div");
+    lbl.className = "section-label";
+    lbl.textContent = c.section;
+    container.appendChild(lbl);
+    lastSection = c.section;
+  }
+
+  const card = document.createElement("div");
+  card.className = "criterion";
+  card.innerHTML =
+    '<h2>' + c.title + '</h2>' +
+    '<p class="hint">' + c.hint + '</p>' +
+    '<div class="ticks-label">Tick the descriptors that apply</div>' +
+    '<div id="ticks-' + c.id + '"></div>' +
+    '<div class="ticks-label">Overall appreciation (1–7)</div>' +
+    '<div class="scores" id="scores-' + c.id + '"></div>';
+  container.appendChild(card);
+
+  const ticksDiv = card.querySelector("#ticks-" + c.id);
+  SCORES.forEach(s => {
+    const group = document.createElement("div");
+    group.className = "tick-group";
+    group.id = "group-" + c.id + "-" + s.n;
+    const items = c.descriptors[s.n].map((text, i) => {
+      const ticked = isTicked(c.id, s.n, i);
+      return '<li class="tick-item' + (ticked ? " ticked" : "") + '" data-n="' + s.n + '" data-idx="' + i + '">' +
+             '<span class="box">' + (ticked ? "☑" : "☐") + '</span>' +
+             '<span class="txt">' + text + '</span></li>';
+    }).join("");
+    group.innerHTML = '<div class="tg-head">' + s.n + ' — ' + s.label + '</div>' +
+                      '<ul class="tick-list">' + items + '</ul>';
+    ticksDiv.appendChild(group);
+  });
+  ticksDiv.querySelectorAll(".tick-item").forEach(li => {
+    li.addEventListener("click", () => toggleTick(c.id, parseInt(li.dataset.n, 10), parseInt(li.dataset.idx, 10), li));
+  });
+
+  const scoresDiv = card.querySelector("#scores-" + c.id);
+  SCORES.forEach(s => {
+    const btn = document.createElement("div");
+    btn.className = "score-btn";
+    btn.dataset.score = s.n;
+    btn.innerHTML = '<span class="num">' + s.n + '</span><span class="lbl">' + s.label + '</span>';
+    btn.addEventListener("click", () => selectScore(c.id, s.n));
+    scoresDiv.appendChild(btn);
+  });
+});
+
+function isTicked(id, n, i) {
+  const st = getState();
+  return !!(st.ticks && st.ticks[id] && st.ticks[id][n] && st.ticks[id][n][i]);
+}
+
+function toggleTick(id, n, i, el) {
+  const st = getState();
+  if (!st.ticks) st.ticks = {};
+  if (!st.ticks[id]) st.ticks[id] = {};
+  if (!st.ticks[id][n]) st.ticks[id][n] = [];
+  st.ticks[id][n][i] = !st.ticks[id][n][i];
+  el.classList.toggle("ticked", st.ticks[id][n][i]);
+  el.querySelector(".box").textContent = st.ticks[id][n][i] ? "☑" : "☐";
+  saveState();
+}
+
+function selectScore(id, n) {
+  document.querySelectorAll("#scores-" + id + " .score-btn").forEach(b => {
+    b.classList.toggle("selected", parseInt(b.dataset.score, 10) === n);
+  });
+  SCORES.forEach(s => {
+    const g = document.getElementById("group-" + id + "-" + s.n);
+    if (g) g.classList.toggle("active", s.n === n);
+  });
+  updateTotal();
+  saveState();
+}
+
+function updateTotal() {
+  let total = 0, answered = 0;
+  CRITERIA.forEach(c => {
+    const sel = document.querySelector("#scores-" + c.id + " .score-btn.selected");
+    if (sel) { total += parseInt(sel.dataset.score, 10); answered++; }
+  });
+  document.getElementById("total").textContent = total;
+  document.getElementById("pct").textContent = Math.round((total / 35) * 100);
+  let s1sum = 0, s1count = 0;
+  CRITERIA.forEach(c => {
+    if (c.section.indexOf("S.1") !== 0) return;
+    const sel = document.querySelector("#scores-" + c.id + " .score-btn.selected");
+    if (sel) { s1sum += parseInt(sel.dataset.score, 10); s1count++; }
+  });
+  document.getElementById("s1mean").textContent = s1count > 0
+    ? (s1sum / s1count).toFixed(1) + " (" + s1count + "/3)"
+    : "–";
+  document.getElementById("barNote").textContent = answered === 5
+    ? "All strands scored."
+    : "Select an appreciation for each of the 5 strands (" + answered + "/5 done).";
+}
+
+function getState() {
+  try { return JSON.parse(localStorage.getItem("wlRubricState")) || {}; } catch (e) { return {}; }
+}
+
+function saveState() {
+  const state = getState();
+  state.studentName = document.getElementById("studentName").value;
+  state.date = document.getElementById("date").value;
+  state.task = document.getElementById("task").value;
+  state.comments = document.getElementById("comments").value;
+  if (!state.scores) state.scores = {};
+  if (!state.ticks) state.ticks = {};
+  CRITERIA.forEach(c => {
+    const sel = document.querySelector("#scores-" + c.id + " .score-btn.selected");
+    if (sel) state.scores[c.id] = parseInt(sel.dataset.score, 10);
+    else delete state.scores[c.id];
+  });
+  try { localStorage.setItem("wlRubricState", JSON.stringify(state)); } catch (e) {}
+}
+
+function loadState() {
+  const state = getState();
+  document.getElementById("studentName").value = state.studentName || "";
+  document.getElementById("date").value = state.date || "";
+  document.getElementById("task").value = state.task || "";
+  document.getElementById("comments").value = state.comments || "";
+  Object.keys(state.scores || {}).forEach(id => selectScore(id, state.scores[id]));
+  updateTotal();
+}
+
+["studentName", "date", "task", "comments"].forEach(id => {
+  document.getElementById(id).addEventListener("input", saveState);
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (!confirm("Clear all scores, ticks, and fields?")) return;
+  try { localStorage.removeItem("wlRubricState"); } catch (e) {}
+  location.reload();
+});
+
+document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+loadState();
+</script>
+</body>
+</html>
